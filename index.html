@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020"><title>Horaire — Examination Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="lockScreen" class="lock-screen"><div class="lock-card">
+  <div class="brand-mark">H<span>•</span></div><p class="eyebrow">CLOUD WORKSPACE</p><h1>Horaire</h1>
+  <p class="muted">Sign in to sync your examination planner across devices.</p>
+  <form id="authForm"><label for="authEmail">Email address</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+    <label for="authPassword" style="margin-top:14px">Password</label><div class="password-wrap"><input id="authPassword" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="current-password" required><button class="visibility-btn" type="button" id="togglePassword">Show</button></div>
+    <p id="loginError" class="error" role="alert"></p><button class="primary full" id="authSubmit" type="submit">Sign in <span>↗</span></button></form>
+  <button id="authMode" class="subtle-btn" style="width:100%;margin-top:10px">Need an account? Create one</button>
+  <p id="cloudSetupHint" class="tiny muted">Cloud sync requires your Supabase project settings in config.js.</p>
+</div></div>
+
+<main id="app" class="app hidden">
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark small">H<span>•</span></span><span>horaire<small>EXAM PREP OS</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav active" href="#overview">▦ <span>Overview</span></a>
+    <a class="nav" href="#timetable">▤ <span>Timetable</span></a>
+    <a class="nav" href="#objectives">◎ <span>Daily objectives</span></a>
+    <a class="nav" href="#subjects">◫ <span>Subjects & revision</span></a>
+    <a class="nav" href="#focus">◷ <span>Focus sessions</span></a>
+    <a class="nav" href="#calendar">▦ <span>Calendar</span></a>
+    <a class="nav" href="#notes">✎ <span>Study notes</span></a>
+    <div class="sidebar-bottom"><div class="focus-card"><span class="live-dot"></span><b>Stay consistent.</b><p>One focused session at a time.</p></div><button id="lockBtn" class="nav lock-btn">↪ <span>Sign out</span></button></div>
+  </aside>
+
+  <section class="main-area">
+    <header class="topbar"><div><p class="eyebrow">YOUR PERSONAL STUDY SYSTEM</p><h2 id="greeting">Good afternoon.</h2></div>
+      <div class="top-actions"><span class="today-chip" id="todayLabel"></span><span id="syncStatus" class="sync-status">● Local cache</span><button class="icon-btn" id="exportBtn" title="Export backup">⇩</button><button class="icon-btn" id="importBtn" title="Import backup">⇧</button></div>
+    </header>
+
+    <section id="overview" class="content">
+      <div class="hero"><div><p class="eyebrow light">EXAMINATION MODE</p><h1>Make every<br><em>session count.</em></h1><p>Plan deliberately. Track progress. Keep moving.</p></div><div class="hero-symbol">H<span>•</span></div></div>
+      <div class="exam-panel">
+        <div><p class="eyebrow">COUNTDOWN TO NATIONAL EXAMINATIONS</p><h2 id="countdownValue">Set your exam date</h2><p id="countdownCaption">Choose your examination date to activate the countdown.</p></div>
+        <div class="exam-date-control"><label for="examDate">Examination date</label><input id="examDate" type="date"><button id="saveExamDate" class="primary">Save date</button></div>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon violet">▤</span><p>Planned lessons</p><strong id="lessonCount">0</strong><small>Across your timetable</small></article>
+        <article class="stat-card"><span class="stat-icon green">✓</span><p>Completed lessons</p><strong id="doneCount">0</strong><small id="completionRate">0% completion</small></article>
+        <article class="stat-card"><span class="stat-icon amber">◷</span><p>Study time planned</p><strong id="studyHours">0h</strong><small>Based on lesson duration</small></article>
+        <article class="stat-card"><span class="stat-icon blue">✎</span><p>Study notes</p><strong id="noteCount">0</strong><small>Saved thoughts and reminders</small></article>
+      </div>
+
+      <div class="section-heading" id="timetable"><div><p class="eyebrow">YOUR PLAN</p><h2>Weekly timetable</h2></div><div class="heading-actions"><button class="subtle-btn" id="printBtn">⎙ Print timetable</button><button class="primary" id="addLessonTop">＋ Add lesson</button></div></div>
+      <div class="toolbar"><div class="week-switch"><button id="prevWeek" class="icon-btn">←</button><strong id="weekLabel"></strong><button id="nextWeek" class="icon-btn">→</button></div><button class="subtle-btn" id="todayBtn">Today</button></div>
+      <div class="table-wrap"><table class="timetable"><thead><tr><th class="time-col">TIME</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th><th>SUN</th></tr></thead><tbody id="timetableBody"></tbody></table>
+        <div id="emptyState" class="empty-state hidden"><div>▤</div><h3>Your timetable starts here</h3><p>Add your first lesson and build a consistent preparation routine.</p><button class="primary" id="emptyAdd">＋ Create first lesson</button></div></div>
+
+      <div class="section-heading lower" id="objectives"><div><p class="eyebrow">DAILY EXECUTION</p><h2>Daily objectives</h2></div></div>
+      <div class="objectives-layout"><form id="objectiveForm" class="compact-form"><label for="objectiveDate">Date</label><input id="objectiveDate" type="date" required><label for="objectiveText">What must be accomplished?</label><input id="objectiveText" maxlength="150" placeholder="e.g. Complete 25 algebra questions" required><button class="primary" type="submit">＋ Add objective</button></form><div id="objectivesList" class="objective-list"></div></div>
+
+      <div class="section-heading lower" id="subjects"><div><p class="eyebrow">MEASURE YOUR PROGRESS</p><h2>Subject performance</h2></div></div>
+      <div class="subject-layout"><form id="subjectForm" class="compact-form"><label for="subjectName">Subject</label><input id="subjectName" maxlength="60" placeholder="e.g. Mathematics" required><label for="subjectScore">Latest practice score (%)</label><input id="subjectScore" type="number" min="0" max="100" placeholder="e.g. 72" required><label for="subjectTarget">Target score (%)</label><input id="subjectTarget" type="number" min="1" max="100" value="85" required><button class="primary" type="submit">Save performance</button></form><div id="subjectPerformance" class="performance-list"></div></div>
+
+      <div class="section-heading lower"><div><p class="eyebrow">CLOSE KNOWLEDGE GAPS</p><h2>Revision tracker</h2></div></div>
+      <div class="revision-layout"><form id="revisionForm" class="compact-form"><label for="revisionSubject">Subject</label><select id="revisionSubject" required><option value="">Add a subject first</option></select><label for="revisionTopic">Topic to revise</label><input id="revisionTopic" maxlength="100" placeholder="e.g. Integration by parts" required><label for="revisionDue">Review date</label><input id="revisionDue" type="date" required><button class="primary" type="submit">＋ Add revision topic</button></form><div id="revisionList" class="revision-list"></div></div>
+
+      <div class="section-heading lower" id="focus"><div><p class="eyebrow">PROTECT YOUR ATTENTION</p><h2>Focus sessions</h2></div></div>
+      <div class="focus-layout"><div class="timer-card"><div class="timer-mode"><button class="active" data-mode="focus">Focus · 25 min</button><button data-mode="break">Break · 5 min</button></div><div class="timer-ring"><div><strong id="timerDisplay">25:00</strong><small id="timerStatus">READY TO FOCUS</small></div></div><div class="timer-actions"><button class="primary" id="timerStart">Start session</button><button class="subtle-btn" id="timerReset">Reset</button></div></div><div class="focus-summary"><p class="eyebrow">YOUR FOCUS LOG</p><h3 id="focusMinutes">0 min</h3><p>Total completed focus time</p><div class="focus-log" id="focusLog">Completed focus sessions will appear here.</div></div></div>
+
+      <div class="section-heading lower" id="calendar"><div><p class="eyebrow">SEE THE BIG PICTURE</p><h2>Monthly calendar</h2></div></div>
+      <div class="calendar-card"><div class="calendar-toolbar"><button class="icon-btn" id="prevMonth">←</button><h3 id="monthLabel"></h3><button class="icon-btn" id="nextMonth">→</button></div><div class="calendar-grid" id="calendarGrid"></div><p class="calendar-hint">Dots indicate days with lessons or daily objectives. Select a date to see its plan.</p><div id="selectedDatePlan" class="selected-plan"></div></div>
+
+      <div class="section-heading lower" id="notes"><div><p class="eyebrow">THINK, REVIEW, REMEMBER</p><h2>Study notes & comments</h2></div></div>
+      <div class="notes-layout"><form id="noteForm" class="note-composer"><label for="noteTitle">Note title</label><input id="noteTitle" maxlength="70" placeholder="e.g. Revise database normalization" required><label for="noteText">Comment / reminder</label><textarea id="noteText" rows="4" maxlength="1200" placeholder="Write what you need to remember, questions to revisit, or a reflection..." required></textarea><div class="note-form-bottom"><select id="noteSubject"><option value="">General</option></select><button class="primary" type="submit">Save note</button></div></form><div id="notesList" class="notes-list"></div></div>
+    </section>
+    <footer>HORAIRE <span>•</span> BUILT FOR FOCUS <span class="footer-right">Browser storage active · Export backups regularly.</span></footer>
+  </section>
+</main>
+
+<dialog id="lessonDialog" class="modal"><form id="lessonForm">
+  <div class="modal-head"><div><p class="eyebrow">TIMETABLE ENTRY</p><h2 id="dialogTitle">Add a lesson</h2></div><button type="button" class="icon-btn" id="closeDialog">✕</button></div><input type="hidden" id="lessonId">
+  <div class="form-grid"><div class="field wide"><label for="subject">Subject / activity</label><input id="subject" required maxlength="60" placeholder="e.g. Mathematics"></div>
+    <div class="field"><label for="day">Day</label><select id="day"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></div>
+    <div class="field"><label for="category">Category</label><select id="category"><option>Core subject</option><option>Practice exam</option><option>Revision</option><option>Break</option><option>Other</option></select></div>
+    <div class="field"><label for="startTime">Start time</label><input id="startTime" type="time" value="08:00" required></div><div class="field"><label for="endTime">End time</label><input id="endTime" type="time" value="09:30" required></div>
+    <div class="field wide"><label for="lessonComment">Lesson objective / comment</label><textarea id="lessonComment" rows="3" maxlength="500" placeholder="What should be accomplished in this session?"></textarea></div></div>
+  <p id="lessonError" class="error"></p><div class="modal-actions"><button type="button" class="subtle-btn" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save lesson</button></div>
+</form></dialog>
+<input type="file" id="importFile" accept="application/json" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
