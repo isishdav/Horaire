@@ -4,7 +4,7 @@
 
 **Examia** is a modern examination preparation and student productivity platform built to help students organize their academic journey, manage revision activities, track progress, and prepare effectively for examinations.
 
-🌐 **Live Demo:** https://examia-virid.vercel.app/
+🌐 **Live Demo:** https://examia-vert.vercel.app/
 
 ---
 
